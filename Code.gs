@@ -993,6 +993,10 @@ function _formatearFechaBonita(fechaISO, hora) {
 }
 
 function scheduleMeeting(args){
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+
+  try {
   var agEmail = (args && args.agendadorEmail) ? String(args.agendadorEmail).trim().toLowerCase() : '';
   var agNombre= (args && args.agendadorNombre) ? String(args.agendadorNombre).trim() : '';
   var tutorElegido = (args && args.tutorElegido) ? String(args.tutorElegido).trim().toLowerCase() : '';
@@ -1086,4 +1090,9 @@ function scheduleMeeting(args){
   });
 
   return { ok: true, nombreTutor: nombreTutor, meetLink: meetLink };
+  } catch (e) {
+    return { ok:false, msg: (e && e.message) ? e.message : 'No se pudo agendar la reunión.' };
+  } finally {
+    lock.releaseLock();
+  }
 }
